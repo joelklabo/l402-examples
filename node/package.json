@@ -1,0 +1,21 @@
+{
+  "name": "l402-client-example",
+  "version": "1.0.0",
+  "description": "L402 client example using Lightning Faucet demo endpoints",
+  "main": "l402_client.js",
+  "scripts": {
+    "start": "node l402_client.js"
+  },
+  "keywords": [
+    "l402",
+    "lightning-network",
+    "bitcoin",
+    "http-402",
+    "micropayments",
+    "api-monetization"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
