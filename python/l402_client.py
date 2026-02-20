@@ -31,6 +31,7 @@ import requests
 # Each endpoint returns a 402 Payment Required response with a Lightning
 # invoice. After payment, the endpoint returns its content.
 L402_ENDPOINTS = {
+    # Lightning Faucet endpoints
     "joke": {
         "url": "https://lightningfaucet.com/api/l402/joke",
         "price": "50 sats",
@@ -46,6 +47,22 @@ L402_ENDPOINTS = {
         "price": "10 sats",
         "description": "Returns an inspirational quote",
     },
+    # MaximumSats endpoints (https://maximumsats.com)
+    "bolt11_decode": {
+        "url": "https://maximumsats.com/api/bolt11-decode?invoice=lnbc10u1p0test",
+        "price": "1 sats",
+        "description": "Decodes a Lightning invoice (Bolt11)",
+    },
+    "bip21_parse": {
+        "url": "https://maximumsats.com/api/bip21-parse?uri=bitcoin:bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh",
+        "price": "1 sats",
+        "description": "Parses a Bitcoin BIP21 URI",
+    },
+    "npub_decode": {
+        "url": "https://maximumsats.com/api/npub-decode?npub=npub1test",
+        "price": "1 sats",
+        "description": "Converts npub to hex pubkey",
+    },
 }
 
 # Which endpoint to demo (change this to try others)
@@ -55,6 +72,7 @@ ENDPOINT = "joke"
 # ---------------------------------------------------------------------------
 # Step 1: Request the protected resource
 # ---------------------------------------------------------------------------
+
 
 def request_resource(url: str) -> requests.Response:
     """
@@ -77,6 +95,7 @@ def request_resource(url: str) -> requests.Response:
 # ---------------------------------------------------------------------------
 # Step 2: Parse the L402 challenge from the 402 response
 # ---------------------------------------------------------------------------
+
 
 def parse_l402_challenge(response: requests.Response) -> dict:
     """
@@ -102,7 +121,9 @@ def parse_l402_challenge(response: requests.Response) -> dict:
     invoice_match = re.search(r'invoice="([^"]+)"', www_auth)
 
     if not macaroon_match or not invoice_match:
-        raise ValueError("Could not parse macaroon or invoice from WWW-Authenticate header")
+        raise ValueError(
+            "Could not parse macaroon or invoice from WWW-Authenticate header"
+        )
 
     macaroon = macaroon_match.group(1)
     invoice = invoice_match.group(1)
@@ -140,6 +161,7 @@ def parse_l402_challenge(response: requests.Response) -> dict:
 # ---------------------------------------------------------------------------
 # Step 3: Pay the Lightning invoice
 # ---------------------------------------------------------------------------
+
 
 def pay_invoice(invoice: str) -> str:
     """
@@ -190,6 +212,7 @@ def pay_invoice(invoice: str) -> str:
 # Step 4: Retry the request with L402 authorization
 # ---------------------------------------------------------------------------
 
+
 def request_with_l402_auth(url: str, macaroon: str, preimage: str) -> requests.Response:
     """
     Retry the request with L402 authorization.
@@ -223,6 +246,7 @@ def request_with_l402_auth(url: str, macaroon: str, preimage: str) -> requests.R
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+
 
 def main():
     endpoint = L402_ENDPOINTS[ENDPOINT]
